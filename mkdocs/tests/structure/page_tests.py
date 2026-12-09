@@ -59,6 +59,17 @@ class PageTests(unittest.TestCase):
         self.assertEqual(pg.title, 'Foo')
         self.assertEqual(pg.toc, [])
 
+    def test_nested_homepage(self):
+        cfg = load_config(docs_dir=DOCS_DIR)
+        fl = File('index.md', cfg.docs_dir, cfg.site_dir, cfg.use_directory_urls)
+        pg = Page('Foo', fl, cfg)
+        pg.parent = 'foo'  # homepage nested under a nav section; see #3551.
+        self.assertEqual(pg.url, '')
+        self.assertTrue(pg.is_homepage)
+        self.assertTrue(pg.is_index)
+        self.assertTrue(pg.is_page)
+        self.assertFalse(pg.is_top_level)
+
     def test_nested_index_page(self):
         cfg = load_config(docs_dir=DOCS_DIR)
         fl = File('sub1/index.md', cfg.docs_dir, cfg.site_dir, cfg.use_directory_urls)

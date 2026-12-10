@@ -131,6 +131,26 @@ class PageTests(unittest.TestCase):
         self.assertEqual(pg.title, 'Foo')
         self.assertEqual(pg.toc, [])
 
+    def test_nested_homepage(self):
+        cfg = load_config(docs_dir=DOCS_DIR)
+        fl = File('index.md', cfg.docs_dir, cfg.site_dir, cfg.use_directory_urls)
+        pg = Page('Foo', fl, cfg)
+        pg.parent = 'foo'  # homepage nested under a nav section; see #3551.
+        self.assertEqual(pg.url, '')
+        self.assertFalse(pg.is_top_level)
+        self.assertTrue(pg.is_index)
+        self.assertTrue(pg.is_homepage)
+
+    def test_nested_homepage_no_directory_urls(self):
+        cfg = load_config(docs_dir=DOCS_DIR, use_directory_urls=False)
+        fl = File('index.md', cfg.docs_dir, cfg.site_dir, cfg.use_directory_urls)
+        pg = Page('Foo', fl, cfg)
+        pg.parent = 'foo'  # homepage nested under a nav section; see #3551.
+        self.assertEqual(pg.url, 'index.html')
+        self.assertFalse(pg.is_top_level)
+        self.assertTrue(pg.is_index)
+        self.assertTrue(pg.is_homepage)
+
     def test_nested_nonindex_page(self):
         cfg = load_config(docs_dir=DOCS_DIR)
         fl = File('sub1/non-index.md', cfg.docs_dir, cfg.site_dir, cfg.use_directory_urls)
@@ -1379,4 +1399,4 @@ class RelativePathExtensionTests(unittest.TestCase):
             ('foo/bar.md', '../test.png'),
             exp_true='test.png, test.png.md, foo/test.png, foo/test.png.md',
             exp_false='test.png, test.png.md',
-        )
+                   )

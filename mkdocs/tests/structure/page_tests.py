@@ -1399,4 +1399,4 @@ class RelativePathExtensionTests(unittest.TestCase):
             ('foo/bar.md', '../test.png'),
             exp_true='test.png, test.png.md, foo/test.png, foo/test.png.md',
             exp_false='test.png, test.png.md',
-                   )
+        )
